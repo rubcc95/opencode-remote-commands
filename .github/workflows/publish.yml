@@ -1,0 +1,50 @@
+# Managed by the opencode-plugin-release skill (init.ts overwrites this file).
+# Publishes to npm via trusted publishing (OIDC) when a v* tag is pushed.
+name: publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Check tag and registry
+        id: meta
+        run: |
+          name=$(bun -e 'console.log(require("./package.json").name)')
+          version=$(bun -e 'console.log(require("./package.json").version)')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME != package.json v$version"; exit 1
+          fi
+          if bun info "$name@$version" version >/dev/null 2>&1; then
+            echo "::notice::$name@$version ya está publicado; nada que hacer"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test
+        if: steps.meta.outputs.skip != 'true'
+        run: |
+          if bun -e 'process.exit(require("./package.json").scripts?.test ? 0 : 1)'; then
+            bun run test
+          elif git ls-files '*.test.ts' '*.test.tsx' '*.spec.ts' | grep -q .; then
+            bun test
+          fi
+
+      # npm (run by bun via bunx) is used only here: it implements OIDC trusted publishing + provenance.
+      - name: Publish
+        if: steps.meta.outputs.skip != 'true'
+        run: bunx npm@latest publish --provenance --access public

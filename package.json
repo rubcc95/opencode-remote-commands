@@ -1,0 +1,41 @@
+{
+  "name": "@rubcc95/opencode-remote-commands",
+  "version": "0.1.0",
+  "description": "OpenCode server plugin adding /sh, /cd-server and /reload-server commands usable from any client, including the mobile app",
+  "type": "module",
+  "license": "MIT",
+  "author": "rubcc95",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.4.5"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rubcc95/opencode-remote-commands.git"
+  },
+  "homepage": "https://github.com/rubcc95/opencode-remote-commands#readme",
+  "bugs": {
+    "url": "https://github.com/rubcc95/opencode-remote-commands/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin"
+  ]
+}
